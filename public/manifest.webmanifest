@@ -1,0 +1,14 @@
+{
+  "name": "账号钱包",
+  "short_name": "账号钱包",
+  "description": "记清每个邮箱、手机号绑定了哪些网站和 App",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f5f7",
+  "theme_color": "#2f6bff",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
