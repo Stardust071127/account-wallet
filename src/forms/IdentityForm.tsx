@@ -6,6 +6,7 @@ import { DuplicateIdentityError } from '../model/reducer';
 import { bindingsOf } from '../model/selectors';
 import {
   CARD_COLORS,
+  CARD_COLOR_NAMES,
   CARRIERS,
   STATUS_LABEL,
   type Identity,
@@ -226,16 +227,19 @@ export function IdentityForm({ identity, defaultKind = 'phone', onClose, onSaved
         <div className="field">
           <span>卡片颜色</span>
           <div className="swatches">
-            {Object.entries(CARD_COLORS).map(([key, [a, b]]) => (
+            {Object.entries(CARD_COLORS).map(([key, [base]]) => (
               <button
                 key={key}
                 type="button"
                 className={`swatch ${color === key ? 'active' : ''}`}
-                style={{ background: `linear-gradient(135deg, ${a}, ${b})` }}
+                style={{ background: base }}
                 onClick={() => setColor(key)}
-                aria-label={key}
+                aria-label={CARD_COLOR_NAMES[key]}
                 aria-pressed={color === key}
-              />
+                title={CARD_COLOR_NAMES[key]}
+              >
+                <span>{CARD_COLOR_NAMES[key]}</span>
+              </button>
             ))}
           </div>
         </div>

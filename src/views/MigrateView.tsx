@@ -24,7 +24,8 @@ export function MigrateView() {
   const candidates = identities.filter((i) => i.id !== fromId && i.status === 'active');
   const [toId, setToId] = useState('');
   const [checked, setChecked] = useState<Set<string>>(new Set());
-  const [done, setDone] = useState<string[]>([]);
+  // 记下迁走时的网站，绑定合并去重后 id 可能消失，但列表仍要显示
+  const [done, setDone] = useState<{ id: string; siteId: string }[]>([]);
 
   // 切换旧号码时重置，并默认选一个同类型的新号码
   useEffect(() => {
@@ -68,11 +69,12 @@ export function MigrateView() {
   const migrate = (ids: string[]) => {
     if (!to || ids.length === 0) return;
     store.dispatch({ type: 'binding/reassign', ids, identityId: to.id });
-    setDone((d) => [...d, ...ids]);
+    const moved = ids.map((id) => ({ id, siteId: store.db.bindings.find((b) => b.id === id)?.siteId ?? '' }));
+    setDone((d) => [...d, ...moved]);
     setChecked(new Set());
     toast(`已把 ${ids.length} 条绑定迁到 ${displayIdentity(to, privacy)}`, () => {
       store.undo();
-      setDone((d) => d.filter((x) => !ids.includes(x)));
+      setDone((d) => d.filter((x) => !ids.includes(x.id)));
     });
   };
 
@@ -115,12 +117,14 @@ export function MigrateView() {
       </div>
 
       {from && total > 0 && (
-        <div className="progress">
-          <div className="progress-bar">
-            <span style={{ width: `${(done.length / total) * 100}%` }} />
+        <div className="punch" aria-label={`已换绑 ${done.length} / ${total}`}>
+          <div className="punch-holes">
+            {Array.from({ length: total }, (_, k) => (
+              <span key={k} className={k < done.length ? 'punched' : ''} />
+            ))}
           </div>
-          <span className="muted">
-            已换绑 {done.length} / {total}
+          <span className="punch-count mono">
+            {done.length}/{total}
           </span>
         </div>
       )}
@@ -158,9 +162,24 @@ export function MigrateView() {
               {checked.size === pending.length ? '取消全选' : '全选'}
             </button>
             <button className="btn btn-primary" disabled={!to || checked.size === 0} onClick={() => migrate([...checked])}>
-              <Icon name="check" size={18} /> 标记 {checked.size || ''} 条为已换绑
+              <Icon name="check" size={18} /> {checked.size ? `标记 ${checked.size} 条为已换绑` : '标记为已换绑'}
             </button>
           </div>
+        </section>
+      )}
+
+      {done.length > 0 && (
+        <section className="done-list">
+          <h3>本次已迁走</h3>
+          {done.map(({ id, siteId }) => {
+            const site = siteById(db, siteId);
+            return site ? (
+              <div key={id} className="done-item">
+                <span className="done-name">{site.name}</span>
+                <span className="mini-stamp">已迁</span>
+              </div>
+            ) : null;
+          })}
         </section>
       )}
 

@@ -1,5 +1,5 @@
 // 离线缓存：页面用「网络优先」（保证能拿到新版本），静态资源用「缓存优先」（文件名带 hash，不会过期）
-const CACHE = 'account-wallet-v1';
+const CACHE = 'account-wallet-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './icon.svg', './manifest.webmanifest'])));

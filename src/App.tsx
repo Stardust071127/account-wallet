@@ -4,7 +4,7 @@ import { Icon, type IconName } from './components/Icon';
 import { BindingForm } from './forms/BindingForm';
 import { displayIdentity } from './model/format';
 import { search } from './model/selectors';
-import type { Binding } from './model/types';
+import { CARD_COLORS, type Binding } from './model/types';
 import { store, useDb, useLoaded } from './store/store';
 import { dismissToast, useToast } from './store/toast';
 import { MapView } from './views/MapView';
@@ -29,7 +29,7 @@ function useTheme(theme: 'system' | 'light' | 'dark') {
     const apply = () => {
       const dark = theme === 'dark' || (theme === 'system' && media.matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#0f1115' : '#f4f5f7'));
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#1b1a18' : '#e9e4d8'));
     };
     apply();
     media.addEventListener('change', apply);
@@ -95,22 +95,20 @@ export function App() {
     <div className="app">
       <header className="topbar">
         <div className="brand">
-          <img src="./icon.svg" alt="" width={28} height={28} />
-          <span>账号钱包</span>
+          <span className="brand-seal" aria-hidden="true">
+            号
+          </span>
+          <span className="brand-name">
+            账号钱包
+            <small>号码档案 · 只存本机</small>
+          </span>
         </div>
-        <nav className="tabs-desktop">
-          {TABS.map((t) => (
-            <button key={t.key} className={tab === t.key ? 'active' : ''} onClick={() => setTab(t.key)}>
-              <Icon name={t.icon} size={18} /> {t.label}
-            </button>
-          ))}
-        </nav>
         <div className="search-box topbar-search">
-          <Icon name="search" size={18} />
+          <Icon name="search" size={17} />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜号码、网站、账号名"
+            placeholder="查号码、网站、账号名"
             aria-label="搜索"
             onKeyDown={(e) => e.key === 'Escape' && setQuery('')}
           />
@@ -121,7 +119,7 @@ export function App() {
           )}
         </div>
         <button
-          className="icon-btn"
+          className={`icon-btn privacy-btn ${privacy ? 'on' : ''}`}
           onClick={() => store.dispatch({ type: 'settings/update', patch: { privacy: !privacy } })}
           aria-label={privacy ? '关闭隐私模式' : '开启隐私模式'}
           title={privacy ? '关闭隐私模式' : '开启隐私模式'}
@@ -129,6 +127,21 @@ export function App() {
           <Icon name={privacy ? 'eyeOff' : 'eye'} />
         </button>
       </header>
+
+      <nav className="folder-tabs" aria-label="页面">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            className={tab === t.key && !results ? 'active' : ''}
+            onClick={() => {
+              setQuery('');
+              setTab(t.key);
+            }}
+          >
+            <Icon name={t.icon} size={16} /> {t.label}
+          </button>
+        ))}
+      </nav>
 
       <main className="content">
         {results ? (
@@ -148,11 +161,11 @@ export function App() {
                       setFocusId(i.id);
                     }}
                   >
-                    <span className={`avatar avatar-identity kind-${i.kind}`}>
-                      <Icon name={i.kind} size={18} />
+                    <span className="kind-chip" style={{ background: (CARD_COLORS[i.color] ?? CARD_COLORS.ocean)[0] }}>
+                      <Icon name={i.kind} size={17} />
                     </span>
                     <span className="row-main">
-                      <span className="row-title">{displayIdentity(i, privacy)}</span>
+                      <span className="row-title mono">{displayIdentity(i, privacy)}</span>
                       {i.label && <span className="row-sub">{i.label}</span>}
                     </span>
                   </button>

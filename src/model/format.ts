@@ -134,3 +134,12 @@ export function initialOf(name: string): string {
   const first = [...s][0];
   return /[a-z]/i.test(first) ? first.toUpperCase() : first;
 }
+
+/** 底色较浅时用深色文字（如黄色系品牌色） */
+export function isLightColor(color: string): boolean {
+  const m = color.match(/^#([0-9a-f]{6})$/i);
+  if (!m) return false;
+  const n = parseInt(m[1], 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.68;
+}

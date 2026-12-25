@@ -6,7 +6,7 @@ import { Modal } from '../components/Modal';
 import { AddBindings } from '../forms/AddBindings';
 import { BindingForm } from '../forms/BindingForm';
 import { bindingsOfSite, siteById, usedSites } from '../model/selectors';
-import { CATEGORY_LABEL, type Binding, type Category } from '../model/types';
+import { CARD_COLORS, CATEGORY_LABEL, type Binding, type Category } from '../model/types';
 import { store, useDb } from '../store/store';
 import { toast } from '../store/toast';
 
@@ -72,7 +72,12 @@ export function SitesView() {
                       {ids.slice(0, 4).map((id) => {
                         const i = db.identities.find((x) => x.id === id);
                         return i ? (
-                          <span key={id} className={`dot kind-${i.kind}`} title={i.label ?? i.value}>
+                          <span
+                            key={id}
+                            className="dot"
+                            style={{ background: (CARD_COLORS[i.color] ?? CARD_COLORS.ocean)[0] }}
+                            title={i.label ?? i.value}
+                          >
                             <Icon name={i.kind} size={12} />
                           </span>
                         ) : null;

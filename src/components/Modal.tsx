@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
 
 interface Props {
@@ -38,7 +39,8 @@ export function Modal({ title, onClose, children, footer, wide }: Props) {
     };
   }, []);
 
-  return (
+  // 挂到 body 上，避免被页面内容的层叠上下文盖住（例如手机底部导航栏）
+  return createPortal(
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={`modal ${wide ? 'modal-wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={panel}>
         <header className="modal-head">
@@ -50,6 +52,7 @@ export function Modal({ title, onClose, children, footer, wide }: Props) {
         <div className="modal-body">{children}</div>
         {footer && <footer className="modal-foot">{footer}</footer>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

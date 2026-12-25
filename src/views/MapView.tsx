@@ -3,6 +3,7 @@ import { SiteAvatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
 import { displayIdentity } from '../model/format';
 import { sortedIdentities, usedSites } from '../model/selectors';
+import type { CSSProperties } from 'react';
 import { CARD_COLORS, type Site } from '../model/types';
 import { useDb } from '../store/store';
 
@@ -126,29 +127,29 @@ export function MapView() {
           </div>
         )}
       </div>
-      <p className="muted hint">点击任意节点高亮它的连线，双击只看它。</p>
+      <p className="muted hint">左边是号码，右边是网站，每根线是一条绑定。点一下高亮，双击只看它。</p>
       <div className="map" ref={box}>
         <svg className="map-lines" aria-hidden="true">
           {lines.map((l) => (
             <path
               key={l.key}
               d={l.d}
-              stroke={l.color}
-              className={l.lit ? 'lit' : 'dim'}
-              strokeWidth={active && l.lit ? 2.4 : 1.4}
+              className={l.lit ? (active ? 'lit active' : 'lit') : 'dim'}
+              style={{ stroke: active && l.lit ? 'var(--accent)' : l.color }}
+              strokeWidth={active && l.lit ? 2 : 1.3}
             />
           ))}
         </svg>
         <div className="map-col">
           {identities.map((i) => {
             const on = active?.side === 'identity' ? active.id === i.id : !active || connected.has(i.id);
-            const [from, to] = CARD_COLORS[i.color] ?? CARD_COLORS.ocean;
+            const [base] = CARD_COLORS[i.color] ?? CARD_COLORS.ocean;
             return (
               <button
                 key={i.id}
                 data-node={`i:${i.id}`}
                 className={`map-node map-identity ${on ? '' : 'faded'} ${active?.id === i.id ? 'current' : ''}`}
-                style={{ background: `linear-gradient(135deg, ${from}, ${to})` }}
+                style={{ '--c': base } as CSSProperties}
                 onClick={() => pick('identity', i.id)}
                 onDoubleClick={() => {
                   setActive({ side: 'identity', id: i.id });

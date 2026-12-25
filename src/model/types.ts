@@ -136,15 +136,27 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   other: '其他',
 };
 
+/** 卡片配色：[底色, 印刷深色]。key 保存在数据里，不要改名。 */
 export const CARD_COLORS: Record<string, [string, string]> = {
-  ocean: ['#2f6bff', '#22b8f0'],
-  violet: ['#7b4dff', '#c06cff'],
-  sunset: ['#ff6a3d', '#ffb13d'],
-  forest: ['#12a36b', '#7bd389'],
-  rose: ['#e8467c', '#ff8fa3'],
-  graphite: ['#2b2f36', '#5b6472'],
-  gold: ['#b8860b', '#f0c75e'],
-  teal: ['#0f8b8d', '#4fd1c5'],
+  ocean: ['#2d5b88', '#1c3c5e'],
+  violet: ['#5c4b86', '#3b2f5c'],
+  sunset: ['#c8622f', '#8f3f19'],
+  forest: ['#2f6a4f', '#1c4533'],
+  rose: ['#b04457', '#7a2a38'],
+  graphite: ['#3b3a38', '#222120'],
+  gold: ['#a9843a', '#6f5320'],
+  teal: ['#2b7472', '#184d4b'],
+};
+
+export const CARD_COLOR_NAMES: Record<string, string> = {
+  ocean: '邮政蓝',
+  violet: '黛紫',
+  sunset: '赭橙',
+  forest: '松绿',
+  rose: '胭脂',
+  graphite: '石墨',
+  gold: '琥珀',
+  teal: '青瓷',
 };
 
 export const CARRIERS = ['中国移动', '中国联通', '中国电信', '中国广电', '虚拟运营商', '海外号码', '其他'];
